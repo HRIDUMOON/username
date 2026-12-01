@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0712">
+  <meta name="description" content="NEXO Username Finder — generate four-character Discord username ideas.">
+  <title>NEXO Username Finder</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg:#0b0712; --panel:#151020; --panel2:#1d1530;
+      --purple:#8b5cf6; --pink:#c084fc; --text:#f7f3ff;
+      --muted:#aaa0bd; --line:#35264b; --green:#34d399;
+    }
+    * { box-sizing:border-box }
+    body {
+      margin:0; min-height:100vh; padding:28px 16px;
+      background:radial-gradient(ellipse at top,#2a1748 0,#100b1b 42%,var(--bg) 78%);
+      color:var(--text); font-family:Inter,system-ui,Arial,sans-serif;
+    }
+    .wrap { max-width:900px; margin:auto }
+    header { text-align:center; margin:24px 0 30px }
+    .eyebrow { color:var(--pink); letter-spacing:4px; font-size:12px; font-weight:800 }
+    h1 {
+      margin:10px 0; font-size:clamp(34px,7vw,54px);
+      background:linear-gradient(90deg,#fff,#c4a5ff);
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+    }
+    header p,.muted { color:var(--muted) }
+    .card {
+      margin:16px 0; padding:22px; border:1px solid var(--line);
+      border-radius:20px; background:linear-gradient(145deg,#1d1530f5,#110d1bf7);
+      box-shadow:0 18px 55px #0005;
+    }
+    h2 { font-size:18px; margin:0 0 16px }
+    .modes { display:grid; grid-template-columns:1fr 1fr; gap:10px }
+    .mode {
+      text-align:left; padding:15px; border:1px solid var(--line);
+      border-radius:13px; background:#100c1b; color:var(--muted); cursor:pointer;
+    }
+    .mode strong { display:block; margin-bottom:5px; color:inherit }
+    .mode span { font-size:12px }
+    .mode.active { border-color:var(--purple); background:#281a40; color:white }
+    .controls { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px }
+    input,select {
+      min-width:120px; flex:1; padding:13px; color:white;
+      background:#0d0a16; border:1px solid var(--line); border-radius:11px;
+    }
+    button {
+      padding:12px 16px; border:0; border-radius:11px; cursor:pointer;
+      color:white; font-weight:750; background:linear-gradient(100deg,#7c3aed,#a855f7);
+    }
+    button.secondary { background:#2b203c; border:1px solid var(--line) }
+    button:focus-visible,input:focus-visible { outline:2px solid var(--pink); outline-offset:2px }
+    button:disabled { opacity:.5; cursor:not-allowed }
+    .note { color:var(--muted); font-size:12px; line-height:1.6; margin:13px 0 0 }
+    .warning {
+      padding:14px; margin-top:15px; border-radius:12px;
+      border:1px solid #76521e; background:#2b1d0d; color:#f6d69b;
+      font-size:13px; line-height:1.6;
+    }
+    .stats { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap }
+    .count { color:var(--muted); font-size:13px }
+    .count b { color:var(--green); font-size:22px; margin-right:5px }
+    .results { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:9px; margin-top:16px }
+    .result { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:12px; border:1px solid var(--line); border-radius:12px; background:#100c1b }
+    .result code { font-size:15px; font-weight:800; letter-spacing:1px }
+    .copy { padding:8px 10px; font-size:12px; background:#302044 }
+    .empty { grid-column:1/-1; text-align:center; color:var(--muted); padding:28px 12px; border:1px dashed var(--line); border-radius:13px; font-size:14px }
+    .toolbar { display:flex; flex-wrap:wrap; gap:9px; margin-top:14px }
+    footer { text-align:center; color:#786e8b; font-size:12px; padding:16px }
+    @media(max-width:520px) { .card{padding:17px} .modes{grid-template-columns:1fr} .controls button{width:100%} }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="eyebrow">NEXO TOOLS</div>
+      <h1>USERNAME FINDER</h1>
+      <p>Generate four-character Discord username ideas</p>
+    </header>
+
+    <section class="card" aria-labelledby="generator-title">
+      <h2 id="generator-title">Choose username type</h2>
+      <div class="modes">
+        <button class="mode active" id="lettersMode" type="button" aria-pressed="true">
+          <strong>Letters Only</strong><span>Examples: nexo · abcd</span>
+        </button>
+        <button class="mode" id="mixedMode" type="button" aria-pressed="false">
+          <strong>Letters + Numbers</strong><span>Examples: n3xo · a7x2</span>
+        </button>
+      </div>
+      <div class="controls">
+        <input id="amount" type="number" min="1" max="500" value="50" aria-label="Number of ideas to generate">
+        <button id="generate" type="button">Generate usernames</button>
+      </div>
+      <p class="note">Creates four-character username ideas locally in your browser. It does not connect to Discord or confirm whether a username is free.</p>
+    </section>
+
+    <section class="card" aria-labelledby="results-title">
+      <div class="stats">
+        <h2 id="results-title" style="margin:0">Generated ideas</h2>
+        <div class="count"><b id="count">0</b> ideas</div>
+      </div>
+      <div class="warning">
+        <strong>Availability status: not checked.</strong><br>
+        Discord does not provide a public, unauthenticated endpoint for bulk username-availability checks. This GitHub Pages version cannot truthfully label names “Available”. Never enter your Discord password, account token, or login cookie into third-party checker websites.
+      </div>
+      <div class="toolbar">
+        <button class="secondary" id="copyAll" type="button" disabled>Copy all</button>
+        <button class="secondary" id="download" type="button" disabled>Download .txt</button>
+      </div>
+      <div class="results" id="results" aria-live="polite">
+        <div class="empty">Choose a username type and generate ideas to get started.</div>
+      </div>
+    </section>
+    <footer>NEXO USERNAME FINDER · Unofficial community tool · Not affiliated with Discord</footer>
+  </main>
+
+  <script>
+    "use strict";
+    const letters = "abcdefghijklmnopqrstuvwxyz";
+    const numbers = "0123456789";
+    let mode = "letters";
+    let generated = [];
+
+    const el = (id) => document.getElementById(id);
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      el("lettersMode").classList.toggle("active", mode === "letters");
+      el("mixedMode").classList.toggle("active", mode === "mixed");
+      el("lettersMode").setAttribute("aria-pressed", String(mode === "letters"));
+      el("mixedMode").setAttribute("aria-pressed", String(mode === "mixed"));
+    }
+
+    function randomChar(chars) {
+      return chars[Math.floor(Math.random() * chars.length)];
+    }
+
+    function makeUsername() {
+      const alphabet = mode === "letters" ? letters : letters + numbers;
+      let username = "";
+      for (let i = 0; i < 4; i++) username += randomChar(alphabet);
+      return username;
+    }
+
+    function render() {
+      const results = el("results");
+      el("count").textContent = String(generated.length);
+      el("copyAll").disabled = generated.length === 0;
+      el("download").disabled = generated.length === 0;
+
+      if (!generated.length) {
+        results.innerHTML = '<div class="empty">No ideas generated yet.</div>';
+        return;
+      }
+
+      results.replaceChildren();
+      for (const username of generated) {
+        const item = document.createElement("div");
+        item.className = "result";
+        const code = document.createElement("code");
+        code.textContent = username;
+        const copy = document.createElement("button");
+        copy.className = "copy";
+        copy.type = "button";
+        copy.textContent = "Copy";
+        copy.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(username);
+            copy.textContent = "Copied!";
+            setTimeout(() => copy.textContent = "Copy", 1000);
+          } catch {
+            copy.textContent = "Select manually";
+          }
+        });
+        item.append(code, copy);
+        results.append(item);
+      }
+    }
+
+    function generate() {
+      const requested = Number.parseInt(el("amount").value, 10);
+      const amount = Number.isFinite(requested) ? Math.max(1, Math.min(500, requested)) : 50;
+      el("amount").value = String(amount);
+      const pool = new Set();
+      // The finite 4-character namespace is large enough for the 500-item limit.
+      while (pool.size < amount) pool.add(makeUsername());
+      generated = Array.from(pool);
+      render();
+    }
+
+    el("lettersMode").addEventListener("click", () => setMode("letters"));
+    el("mixedMode").addEventListener("click", () => setMode("mixed"));
+    el("generate").addEventListener("click", generate);
+
+    el("copyAll").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(generated.join("\\n"));
+        el("copyAll").textContent = "Copied!";
+        setTimeout(() => el("copyAll").textContent = "Copy all", 1200);
+      } catch {
+        alert("Clipboard access is unavailable. Please copy the usernames manually.");
+      }
+    });
+
+    el("download").addEventListener("click", () => {
+      const blob = new Blob([generated.join("\\n") + "\\n"], {type:"text/plain;charset=utf-8"});
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "nexo-username-ideas.txt";
+      link.click();
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
